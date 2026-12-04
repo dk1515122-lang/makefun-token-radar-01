@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar: pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main id="board">
+  <noscript><p class="noscript-note">Token Radar builds the board, filters and per-row detail with JavaScript from the frozen snapshot. Enable JavaScript to use them; the methodology below is static.</p></noscript>
+  <div id="app-header"></div>
+  <section id="methodology" class="methodology" aria-labelledby="methodology-title">
+    <div class="method-head">
+      <h2 id="methodology-title">Methodology</h2>
+      <p class="kicker">Read this first. Every number on the board comes from one frozen snapshot.</p>
+    </div>
+
+    <p class="prose"><strong>What implied value means.</strong> Implied value is a claim, not a prophecy. It estimates what a protocol's token could be worth if it launched and priced like the live tokens already trading in its category. It is <em>not</em> a prediction of whether a token launches, and it is <em>not</em> a prediction of when. Implied values are this entry's own claims, not a prediction of whether or when a token launches.</p>
+
+    <h3>Formula in words</h3>
+    <p class="prose">Implied value = TVL &times; category multiple &times; growth &times; maturity &times; likelihood &times; breadth &times; risk.</p>
+    <dl class="facts">
+      <dt>TVL</dt><dd>The protocol's own TVL in USD, exactly as recorded in the sealed snapshot.</dd>
+      <dt>Category multiple</dt><dd>Median market-cap/TVL of live tokens in the same category, shrunk toward the global median <b>0.1689</b> with five phantom peers, then clamped to [0.05, 1.0]. A category with no live peers uses the global median.</dd>
+      <dt>Growth</dt><dd>Seven-day TVL change, clamped to (&minus;30%, +60%) and weighted by 0.5: 1 + clamp(change, &minus;30, +60)/100 &times; 0.5. Missing change is neutral.</dd>
+      <dt>Maturity</dt><dd>0.6 + min(age days, 1095)/1095 &times; 0.4. Unknown listing dates are treated as 365 days.</dd>
+      <dt>Likelihood</dt><dd>0.6 + 0.4 &times; min(1, shrunk token-bearing share / 0.35), where the share is (live peers + 5 &times; 0.1900) / (all in category + 5). A category's share is a stated prior, never a per-name judgement.</dd>
+      <dt>Breadth</dt><dd>1 + 0.02 &times; min(number of chains, 10). Single-chain rows score 1.02; multi-chain rows reach 1.20.</dd>
+      <dt>Risk</dt><dd>Named multipliers, listed below. Unapplied rules stay at 1.0.</dd>
+    </dl>
+
+    <h3>Stated assumptions</h3>
+    <ul class="assumptions">
+      <li><b>Unknown age = 365 days.</b> A missing listing date is not evidence of youth or age; the Age column says &ldquo;unknown&rdquo; and the model uses 365 days.</li>
+      <li><b>Null 7-day change = neutral.</b> A missing change shows &ldquo;n/a&rdquo; and contributes a growth multiplier of 1.0.</li>
+      <li><b>Thin evidence is flagged.</b> When a category has fewer than 3 live peers, the detail view says so and the peer range falls back to the global p25/p75 (0.0316&ndash;1.0010) instead of a category range.</li>
+      <li><b>&ldquo;Records no token&rdquo; is a snapshot fact, not a claim about the world.</b> A protocol is listed as recording no token &mdash; the snapshot is DefiLlama's record, not proof it has none.</li>
+    </ul>
+
+    <h3>Risk rules</h3>
+    <table class="mini">
+      <thead><tr><th>Rule</th><th>Condition</th><th>Multiplier</th></tr></thead>
+      <tbody>
+        <tr><td>Unseasoned scale</td><td>Age under 90 days and TVL at least $500M</td><td>&times;0.80</td></tr>
+        <tr><td>Leveraged category</td><td>Basis Trading, Derivatives, Leveraged Farming</td><td>&times;0.90</td></tr>
+        <tr><td>Base case</td><td>Any other protocol</td><td>&times;1.00</td></tr>
+      </tbody>
+    </table>
+    <p class="prose muted">Each applied rule is named in the row's decomposition, so a reader can see exactly why a risk multiplier moved.</p>
+
+    <h3>Global calibration</h3>
+    <p class="prose">The snapshot holds <b>758</b> protocols. <b>144</b> already carry a token with a market cap; their median market-cap/TVL is <b>0.1689</b> (p25 0.0316, p75 1.0010), and their share of all 758 is <b>0.1900</b>. The ranked board contains <b>198</b> protocols; <b>91</b> are set aside with reasons; <b>24</b> live tokens are shown in a separate table; the 40-slug watchlist is <b>40/40</b> covered.</p>
+
+    <h3>Gas costs used in farm plans</h3>
+    <table class="mini">
+      <thead><tr><th>Network</th><th>Assumed cost per transaction</th></tr></thead>
+      <tbody>
+        <tr><td>Ethereum</td><td>$8</td></tr>
+        <tr><td>Solana</td><td>$0.05</td></tr>
+        <tr><td>Base, Arbitrum, Optimism</td><td>$0.50</td></tr>
+        <tr><td>Other L2s</td><td>$1</td></tr>
+        <tr><td>Other chains</td><td>$2</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Category calibration</h3>
+    <p class="prose muted">One row per category present in the snapshot. Raw median is market-cap/TVL among live peers; the shrunk multiple blends that median with the global 0.1689 using five phantom peers and is clamped to [0.05, 1.0]. Likelihood is the shrunk token-bearing share rescaled to [0.6, 1.0].</p>
+    <div class="cal-wrap">
+      <table class="cal">
+        <thead><tr><th>Category</th><th class="num">Live peers (n)</th><th class="num">Raw median mcap/TVL</th><th class="num">Shrunk multiple</th><th class="num">Likelihood</th></tr></thead>
+        <tbody>
+          <tr><td>AI Agents</td><td class="num">2</td><td class="num">0.6047</td><td class="num">0.2934</td><td class="num">1.000</td></tr>
+          <tr><td>Algo-Stables</td><td class="num">0</td><td class="num">&mdash;</td><td class="num">0.1689</td><td class="num">0.755</td></tr>
+          <tr><td>Anchor BTC</td><td class="num">0</td><td class="num">&mdash;</td><td class="num">0.1689</td><td class="num">0.721</td></tr>
+          <tr><td>Basis Trading</td><td class="num">8</td><td class="num">0.4822</td><td class="num">0.3617</td><td class="num">0.993</td></tr>
+          <tr><td>Bridge</td><td class="num">8</td><td class="num">0.0884</td><td class="num">0.1194</td><td class="num">0.770</td></tr>
+          <tr><td>CDP</td><td class="num">3</td><td class="num">0.1687</td><td class="num">0.1688</td><td class="num">0.781</td></tr>
+          <tr><td>CDP Manager</td><td class="num">0</td><td class="num">&mdash;</td><td class="num">0.1689</td><td class="num">0.755</td></tr>
+          <tr><td>CEX</td><td class="num">11</td><td class="num">0.0620</td><td class="num">0.0954</td><td class="num">0.824</td></tr>
+          <tr><td>Canonical Bridge</td><td class="num">8</td><td class="num">0.7464</td><td class="num">0.5243</td><td class="num">0.876</td></tr>
+          <tr><td>CeDeFi</td><td class="num">0</td><td class="num">&mdash;</td><td class="num">0.1689</td><td class="num">0.736</td></tr>
+          <tr><td>Chain</td><td class="num">1</td><td class="num">3.0264</td><td class="num">0.6452</td><td class="num">0.771</td></tr>
+          <tr><td>Collateral Management</td><td class="num">1</td><td class="num">12.1602</td><td class="num">1.0000</td><td class="num">0.971</td></tr>
+          <tr><td>Collateral Markets</td><td class="num">0</td><td class="num">&mdash;</td><td class="num">0.1689</td><td class="num">0.781</td></tr>
+          <tr><td>Cross Chain Bridge</td><td class="num">4</td><td class="num">1.2205</td><td class="num">0.6363</td><td class="num">1.000</td></tr>
+          <tr><td>Crypto Card Issuer</td><td class="num">0</td><td class="num">&mdash;</td><td class="num">0.1689</td><td class="num">0.755</td></tr>
+          <tr><td>DOR</td><td class="num">1</td><td class="num">0.0898</td><td class="num">0.1557</td><td class="num">0.971</td></tr>
+          <tr><td>Decentralized AI</td><td class="num">1</td><td class="num">2.0604</td><td class="num">0.4842</td><td class="num">0.971</td></tr>
+          <tr><td>Decentralized BTC</td><td class="num">0</td><td class="num">&mdash;</td><td class="num">0.1689</td><td class="num">0.736</td></tr>
+          <tr><td>Derivatives</td><td class="num">2</td><td class="num">2.1619</td><td class="num">0.7383</td><td class="num">0.709</td></tr>
+          <tr><td>Dexs</td><td class="num">11</td><td class="num">0.3424</td><td class="num">0.2882</td><td class="num">0.731</td></tr>
+          <tr><td>Dual-Token Stablecoin</td><td class="num">2</td><td class="num">0.0158</td><td class="num">0.1252</td><td class="num">0.975</td></tr>
+          <tr><td>Farm</td><td class="num">1</td><td class="num">0.0000</td><td class="num">0.1407</td><td class="num">0.823</td></tr>
+          <tr><td>Governance Incentives</td><td class="num">1</td><td class="num">0.0000</td><td class="num">0.1407</td><td class="num">0.918</td></tr>
+          <tr><td>Indexes</td><td class="num">3</td><td class="num">0.1477</td><td class="num">0.1609</td><td class="num">1.000</td></tr>
+          <tr><td>Insurance</td><td class="num">0</td><td class="num">&mdash;</td><td class="num">0.1689</td><td class="num">0.755</td></tr>
+          <tr><td>Interest Rate Derivatives</td><td class="num">0</td><td class="num">&mdash;</td><td class="num">0.1689</td><td class="num">0.781</td></tr>
+          <tr><td>Launchpad</td><td class="num">1</td><td class="num">0.1306</td><td class="num">0.1625</td><td class="num">0.848</td></tr>
+          <tr><td>Lending</td><td class="num">15</td><td class="num">0.1324</td><td class="num">0.1415</td><td class="num">0.828</td></tr>
+          <tr><td>Leveraged Farming</td><td class="num">1</td><td class="num">0.1725</td><td class="num">0.1695</td><td class="num">0.803</td></tr>
+          <tr><td>Liquid Restaking</td><td class="num">2</td><td class="num">0.1828</td><td class="num">0.1729</td><td class="num">0.841</td></tr>
+          <tr><td>Liquid Staking</td><td class="num">11</td><td class="num">0.0343</td><td class="num">0.0764</td><td class="num">0.765</td></tr>
+          <tr><td>Liquidity Manager</td><td class="num">1</td><td class="num">0.0150</td><td class="num">0.1433</td><td class="num">0.771</td></tr>
+          <tr><td>NFT Marketplace</td><td class="num">1</td><td class="num">2.0017</td><td class="num">0.4744</td><td class="num">0.971</td></tr>
+          <tr><td>OTC Marketplace</td><td class="num">0</td><td class="num">&mdash;</td><td class="num">0.1689</td><td class="num">0.781</td></tr>
+          <tr><td>Onchain Capital Allocator</td><td class="num">3</td><td class="num">0.0059</td><td class="num">0.1078</td><td class="num">0.733</td></tr>
+          <tr><td>Options</td><td class="num">1</td><td class="num">1.5145</td><td class="num">0.3932</td><td class="num">0.879</td></tr>
+          <tr><td>Options Vault</td><td class="num">0</td><td class="num">&mdash;</td><td class="num">0.1689</td><td class="num">0.781</td></tr>
+          <tr><td>Payments</td><td class="num">2</td><td class="num">0.1813</td><td class="num">0.1724</td><td class="num">1.000</td></tr>
+          <tr><td>Prediction Market</td><td class="num">1</td><td class="num">400.2045</td><td class="num">1.0000</td><td class="num">0.879</td></tr>
+          <tr><td>Privacy</td><td class="num">3</td><td class="num">0.9691</td><td class="num">0.4690</td><td class="num">1.000</td></tr>
+          <tr><td>RWA</td><td class="num">9</td><td class="num">0.2748</td><td class="num">0.2370</td><td class="num">0.899</td></tr>
+          <tr><td>Reserve Currency</td><td class="num">0</td><td class="num">&mdash;</td><td class="num">0.1689</td><td class="num">0.781</td></tr>
+          <tr><td>Restaked BTC</td><td class="num">0</td><td class="num">&mdash;</td><td class="num">0.1689</td><td class="num">0.736</td></tr>
+          <tr><td>Restaking</td><td class="num">2</td><td class="num">0.0246</td><td class="num">0.1277</td><td class="num">0.906</td></tr>
+          <tr><td>Risk Curators</td><td class="num">1</td><td class="num">2.9747</td><td class="num">0.6365</td><td class="num">0.651</td></tr>
+          <tr><td>Stablecoin Issuer</td><td class="num">0</td><td class="num">&mdash;</td><td class="num">0.1689</td><td class="num">0.781</td></tr>
+          <tr><td>Stablecoin Wrapper</td><td class="num">0</td><td class="num">&mdash;</td><td class="num">0.1689</td><td class="num">0.755</td></tr>
+          <tr><td>Staking Pool</td><td class="num">2</td><td class="num">0.0018</td><td class="num">0.1211</td><td class="num">0.811</td></tr>
+          <tr><td>Synthetics</td><td class="num">0</td><td class="num">&mdash;</td><td class="num">0.1689</td><td class="num">0.736</td></tr>
+          <tr><td>Token Locker</td><td class="num">2</td><td class="num">9.5204</td><td class="num">1.0000</td><td class="num">0.937</td></tr>
+          <tr><td>Uncollateralized Lending</td><td class="num">0</td><td class="num">&mdash;</td><td class="num">0.1689</td><td class="num">0.781</td></tr>
+          <tr><td>Yield</td><td class="num">13</td><td class="num">0.1206</td><td class="num">0.1340</td><td class="num">0.962</td></tr>
+          <tr><td>Yield Aggregator</td><td class="num">5</td><td class="num">0.0504</td><td class="num">0.1096</td><td class="num">0.843</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="fine">A protocol is listed as recording no token &mdash; the snapshot is DefiLlama's record, not proof it has none.</p>
+  </section>
+  <div id="app"></div>
+</main>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
